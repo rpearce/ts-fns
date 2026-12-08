@@ -7,6 +7,11 @@ on:
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
+permissions:
+  contents: write # changesets commits version bumps
+  pull-requests: write # changesets opens the "Version Packages" PR
+  id-token: write # npm trusted publishing (OIDC): no npm token needed
+
 jobs:
   release:
     name: Release
@@ -15,15 +20,20 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v7.0.1
 
+      # Node 26 (LTS) bundles npm 11; trusted publishing needs npm 11.5.1 or
+      # later.
       - name: Use nodejs
         uses: actions/setup-node@v6.5.0
         with:
-          node-version: '22'
+          node-version: '26'
           cache: 'npm'
 
       - name: Install deps without updating package-lock.json
         run: npm ci
 
+      # With no NPM_TOKEN set, changesets/action publishes through npm
+      # trusted publishing. The trusted publisher is configured on npmjs.com
+      # for rpearce/ts-fns and this workflow file (release.yml).
       - name: Create Release Pull Request or Publish to npm
         id: changesets
         uses: changesets/action@v1.9.0
@@ -31,4 +41,3 @@ jobs:
           publish: npm run release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

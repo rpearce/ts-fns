@@ -4,6 +4,10 @@
   "description": "Public domain Typescript helper functions for copying & pasting into projects.",
   "author": "Robert Pearce <me@robertwpearce.com> (https://robertwpearce.com)",
   "license": "Unlicense",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rpearce/ts-fns.git"
+  },
   "type": "module",
   "exports": {
     "./*": "./dist/*.js"
